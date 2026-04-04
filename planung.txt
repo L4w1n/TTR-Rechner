@@ -1,0 +1,20 @@
+Features:
+-> normaler TTR-Rechner
+
+Basic
+Einstellungen alter 
+Person 
+unter 21
+unter 16
+
+
+(unwichtiger)
+weniger als 30 Einzel
+ein Jahr nicht gespielt
+selbst und alle Gegner unter 18
+
+später:
+Spieler wenn gewollt Speichern mit neu berechneten Punkten
+mit API aus TT-Live Spieler suchen
+Graph mit TTR-Entwicklung
+Turnierperformance (Rangliste, Stadtmeisterschaft)
