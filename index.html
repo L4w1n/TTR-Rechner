@@ -76,10 +76,13 @@ input[type=number],select{width:100%;height:46px;padding:0 14px;border:1px solid
 .btn.p{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn:disabled{opacity:.45;cursor:default}
 .hint{font-size:13px;color:var(--mut);margin:12px 0 0}
+.go{width:100%;height:52px;margin-top:14px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff8a4c,var(--acc));color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 16px rgba(240,78,35,.25)}
+.go:active{transform:scale(.98)}
 </style>
 <section class="card">
 <h2>Gegner</h2>
 <div id="list"></div>
+<button class="go" id="go">Ergebnis berechnen</button>
 <div class="bar"><button class="btn p" id="add">+ Gegner</button><button class="btn" id="undo" disabled>Rückgängig</button><button class="btn" id="clr">Alle löschen</button></div>
 <p class="hint">Enter im TTR-Feld fügt einen neuen Gegner hinzu. Eingaben werden auf diesem Gerät gespeichert.</p>
 </section>
@@ -125,12 +128,47 @@ summary{cursor:pointer;min-height:32px;color:var(--ink)}
 </section>
 </main>
 
+<style>
+.cat{position:fixed;inset:0;background:rgba(20,14,12,.55);display:grid;place-items:center;padding:16px;z-index:10;animation:fade .2s ease}
+.cat[hidden]{display:none}
+.catbox{background:var(--card);border-radius:22px;padding:22px;width:min(380px,100%);text-align:center;position:relative;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.catbox .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:24px;color:var(--mut);cursor:pointer}
+#catimg{width:220px;height:220px;margin:0 auto 6px;display:grid;place-items:center}
+#catimg img{max-width:100%;max-height:100%;border-radius:16px}
+#catimg svg{width:100%;height:100%}
+.catbox h3{margin:4px 0 2px;font-size:24px;letter-spacing:-.02em}
+.catbox .dl{font-size:40px;font-weight:700;letter-spacing:-.03em}
+.catbox p{margin:6px 0 0;color:var(--mut)}
+.catbox .ok{margin-top:16px;width:100%}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.bob{animation:bob 1.1s ease-in-out infinite;transform-origin:100px 150px}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-2deg)}}
+.wob{animation:wob 1.6s ease-in-out infinite;transform-origin:100px 160px}
+@keyframes wob{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.ht{animation:up 2.2s ease-in infinite;opacity:0}
+.ht:nth-child(2){animation-delay:.7s}.ht:nth-child(3){animation-delay:1.4s}
+@keyframes up{10%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.tg{animation:tg .9s ease-in-out infinite;transform-origin:101px 128px}
+@keyframes tg{50%{transform:scaleY(1.35)}}
+</style>
+<div class="cat" id="cat" hidden role="dialog" aria-modal="true" aria-labelledby="catt">
+<div class="catbox">
+<button class="x" id="catx" aria-label="Schließen">×</button>
+<div id="catimg"></div>
+<div class="dl" id="catd"></div>
+<h3 id="catt"></h3>
+<p id="catp"></p>
+<button class="btn p ok" id="catok">Weiter</button>
+</div>
+</div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const KEY='ttr-rechner-v1';
 let opps=[{t:1520,w:1},{t:1430,w:1},{t:1610,w:0}];
-let hist=[];
+let hist=[],lastD=0;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){opps=s.opps||opps;$('me').value=s.me??1500;$('age').value=s.age||'16';$('new').checked=!!s.nw;$('pause').checked=!!s.pa;$('na').checked=!!s.na}}catch(e){}
 
 const E=(a,b)=>1/(1+Math.pow(10,(b-a)/150));
@@ -160,6 +198,7 @@ function calc(){
   const w=list.reduce((a,o)=>a+o.w,0);
   const ex=list.reduce((a,o)=>a+E(me,o.t),0);
   const d=list.length?Math.round((w-ex)*K+na):0;
+  lastD=d;
   $('d').textContent=sg(d);
   $('nt').textContent=list.length?fmt(me+d):'–';
   $('bil').textContent=list.length?`${w}:${list.length-w}`:'–';
@@ -187,6 +226,63 @@ $('add').onclick=add;
 $('clr').onclick=()=>{if(!opps.length)return;snap();opps=[];renderList();calc()};
 $('undo').onclick=()=>{const s=hist.pop();if(s){opps=JSON.parse(s);renderList();calc()}$('undo').disabled=!hist.length};
 ['me','age','new','pause','na'].forEach(id=>$(id).addEventListener('input',calc));
+/* ---------- Katzen ---------- */
+const CAT_MAX=10, CAT_EXT=['gif','webp','png','jpg'];
+const found={};
+const tryImg=src=>new Promise(r=>{const i=new Image();const t=setTimeout(()=>r(null),2500);i.onload=()=>{clearTimeout(t);r(src)};i.onerror=()=>{clearTimeout(t);r(null)};i.src=src});
+async function gifs(mood){
+  if(!found[mood]){
+    const c=[];for(let n=1;n<=CAT_MAX;n++)for(const x of CAT_EXT)c.push(`cats/${mood}${n}.${x}`);
+    found[mood]=(await Promise.all(c.map(tryImg))).filter(Boolean);
+  }
+  return found[mood];
+}
+const heart=(x,y)=>`<path class="ht" transform="translate(${x} ${y})" d="M0 4C0-2 8-2 8 4C8-2 16-2 16 4C16 10 8 14 8 17C8 14 0 10 0 4Z" fill="#f04e23"/>`;
+function drawCat(mood){
+  const g=mood==='gut',f=g?'#f4a259':'#a3a8ae',s=g?'#d9823b':'#71767c';
+  const eyes=g
+    ?`<path d="M68 101q10-13 20 0M112 101q10-13 20 0" stroke="#2b1d14" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    :`<path d="M64 88l26 5M136 84l-24 8" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"/><path d="M66 100h24M110 100h24" stroke="#2b1d14" stroke-width="5" stroke-linecap="round"/><path d="M72 101a7 6 0 0 0 14 0zM114 101a7 6 0 0 0 14 0z" fill="#2b1d14"/>`;
+  const mouth=g
+    ?`<path d="M100 119q-6 10-14 4M100 119q6 10 14 4" stroke="#2b1d14" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="119" rx="9" ry="5" fill="#ff7b7b" opacity=".55"/><ellipse cx="134" cy="119" rx="9" ry="5" fill="#ff7b7b" opacity=".55"/>`
+    :`<path class="tg" d="M95 127q6 16 13 0z" fill="#ff7b8a"/><path d="M88 126q13 4 26-2" stroke="#2b1d14" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${g?`<g>${heart(30,60)}${heart(150,50)}${heart(160,95)}</g>`:''}
+<g class="${g?'bob':'wob'}">
+<path d="M48 78L60 24L94 60Z" fill="${f}"/><path d="M152 78L140 24L106 60Z" fill="${f}"/>
+<path d="M60 64L64 38L84 58Z" fill="#ffc9c9"/><path d="M140 64L136 38L116 58Z" fill="#ffc9c9"/>
+<ellipse cx="100" cy="108" rx="64" ry="56" fill="${f}"/>
+<path d="M100 54v16M86 56l4 13M114 56l-4 13" stroke="${s}" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="100" cy="124" rx="30" ry="22" fill="#fff6ec"/>
+${eyes}
+<path d="M94 112h12l-6 7z" fill="#e86f6f"/>
+${mouth}
+<path d="M60 120l-28-4M60 126l-28 4M140 120l28-4M140 126l28 4" stroke="#2b1d14" stroke-width="1.6" opacity=".55"/>
+</g></svg>`;
+}
+const TXT={
+  gut:[['Stark gespielt!','Die Katze ist stolz auf dich.'],['Punkte eingesackt!','So darf es weitergehen.'],['Sauber!','Heute lief der Topspin.']],
+  schlecht:[['Autsch.','Die Katze hat alles gesehen.'],['Na, das war wohl nix.','Nächstes Mal wieder mehr Topspin.'],['Hmm …','Die Katze ist nicht beeindruckt.']]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+async function showCat(){
+  calc();
+  const d=lastD, mood=d>=0?'gut':'schlecht';
+  const [t,p]=d===0&&opps.length?['Punktlandung!','Genau so gespielt wie erwartet.']:pick(TXT[mood]);
+  $('catd').textContent=opps.length?sg(d):'';
+  $('catd').style.color=d>0?'var(--win)':d<0?'var(--loss)':'var(--ink)';
+  $('catt').textContent=opps.length?t:'Erst Gegner eintragen';
+  $('catp').textContent=opps.length?p:'Dann rechnet die Katze mit.';
+  $('catimg').innerHTML=drawCat(mood);
+  $('cat').hidden=false;$('catok').focus();
+  const list=await gifs(mood);
+  if(list.length&&!$('cat').hidden){const im=new Image();im.alt='';im.src=pick(list);$('catimg').replaceChildren(im)}
+}
+const hideCat=()=>{$('cat').hidden=true;$('go').focus()};
+$('go').onclick=showCat;
+$('catx').onclick=hideCat;$('catok').onclick=hideCat;
+$('cat').addEventListener('click',e=>{if(e.target.id==='cat')hideCat()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cat').hidden)hideCat()});
+
 renderList();calc();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
