@@ -1,6 +1,6 @@
-const CACHE = 'ttr-v4';
+const CACHE = 'ttr-v5';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-const CATS = ['cats/gut1.gif', 'cats/schlecht1.gif'];
+const CATS = ['gut1.gif', 'schlecht1.gif'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {

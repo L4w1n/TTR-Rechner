@@ -251,7 +251,7 @@ function showCat(){
   const im=new Image();
   im.alt='';
   im.onerror=()=>{$('catimg').innerHTML=drawCat(mood)};
-  im.src=`cats/${mood}1.gif`;
+  im.src=`${mood}1.gif`;
   $('catimg').replaceChildren(im);
   $('cat').hidden=false;
   $('catok').focus();
