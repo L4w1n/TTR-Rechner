@@ -131,14 +131,11 @@ summary{cursor:pointer;min-height:32px;color:var(--ink)}
 <style>
 .cat{position:fixed;inset:0;background:rgba(20,14,12,.55);display:grid;place-items:center;padding:16px;z-index:10;animation:fade .2s ease}
 .cat[hidden]{display:none}
-.catbox{background:var(--card);border-radius:22px;padding:22px;width:min(380px,100%);text-align:center;position:relative;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
-.catbox .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:24px;color:var(--mut);cursor:pointer}
+.catbox{background:var(--card);border-radius:22px;padding:24px;width:min(340px,100%);text-align:center;position:relative;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 #catimg{width:220px;height:220px;margin:0 auto 6px;display:grid;place-items:center}
 #catimg img{max-width:100%;max-height:100%;border-radius:16px}
 #catimg svg{width:100%;height:100%}
-.catbox h3{margin:4px 0 2px;font-size:24px;letter-spacing:-.02em}
 .catbox .dl{font-size:40px;font-weight:700;letter-spacing:-.03em}
-.catbox p{margin:6px 0 0;color:var(--mut)}
 .catbox .ok{margin-top:16px;width:100%}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
@@ -152,13 +149,10 @@ summary{cursor:pointer;min-height:32px;color:var(--ink)}
 .tg{animation:tg .9s ease-in-out infinite;transform-origin:101px 128px}
 @keyframes tg{50%{transform:scaleY(1.35)}}
 </style>
-<div class="cat" id="cat" hidden role="dialog" aria-modal="true" aria-labelledby="catt">
+<div class="cat" id="cat" hidden role="dialog" aria-modal="true" aria-label="Ergebnis">
 <div class="catbox">
-<button class="x" id="catx" aria-label="Schließen">×</button>
 <div id="catimg"></div>
 <div class="dl" id="catd"></div>
-<h3 id="catt"></h3>
-<p id="catp"></p>
 <button class="btn p ok" id="catok">Weiter</button>
 </div>
 </div>
@@ -226,17 +220,6 @@ $('add').onclick=add;
 $('clr').onclick=()=>{if(!opps.length)return;snap();opps=[];renderList();calc()};
 $('undo').onclick=()=>{const s=hist.pop();if(s){opps=JSON.parse(s);renderList();calc()}$('undo').disabled=!hist.length};
 ['me','age','new','pause','na'].forEach(id=>$(id).addEventListener('input',calc));
-/* ---------- Katzen ---------- */
-const CAT_MAX=10, CAT_EXT=['gif','webp','png','jpg'];
-const found={};
-const tryImg=src=>new Promise(r=>{const i=new Image();const t=setTimeout(()=>r(null),2500);i.onload=()=>{clearTimeout(t);r(src)};i.onerror=()=>{clearTimeout(t);r(null)};i.src=src});
-async function gifs(mood){
-  if(!found[mood]){
-    const c=[];for(let n=1;n<=CAT_MAX;n++)for(const x of CAT_EXT)c.push(`cats/${mood}${n}.${x}`);
-    found[mood]=(await Promise.all(c.map(tryImg))).filter(Boolean);
-  }
-  return found[mood];
-}
 const heart=(x,y)=>`<path class="ht" transform="translate(${x} ${y})" d="M0 4C0-2 8-2 8 4C8-2 16-2 16 4C16 10 8 14 8 17C8 14 0 10 0 4Z" fill="#f04e23"/>`;
 function drawCat(mood){
   const g=mood==='gut',f=g?'#f4a259':'#a3a8ae',s=g?'#d9823b':'#71767c';
@@ -259,27 +242,23 @@ ${mouth}
 <path d="M60 120l-28-4M60 126l-28 4M140 120l28-4M140 126l28 4" stroke="#2b1d14" stroke-width="1.6" opacity=".55"/>
 </g></svg>`;
 }
-const TXT={
-  gut:[['Stark gespielt!','Die Katze ist stolz auf dich.'],['Punkte eingesackt!','So darf es weitergehen.'],['Sauber!','Heute lief der Topspin.']],
-  schlecht:[['Autsch.','Die Katze hat alles gesehen.'],['Na, das war wohl nix.','Nächstes Mal wieder mehr Topspin.'],['Hmm …','Die Katze ist nicht beeindruckt.']]
-};
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-async function showCat(){
+function showCat(){
   calc();
-  const d=lastD, mood=d>=0?'gut':'schlecht';
-  const [t,p]=d===0&&opps.length?['Punktlandung!','Genau so gespielt wie erwartet.']:pick(TXT[mood]);
-  $('catd').textContent=opps.length?sg(d):'';
-  $('catd').style.color=d>0?'var(--win)':d<0?'var(--loss)':'var(--ink)';
-  $('catt').textContent=opps.length?t:'Erst Gegner eintragen';
-  $('catp').textContent=opps.length?p:'Dann rechnet die Katze mit.';
-  $('catimg').innerHTML=drawCat(mood);
-  $('cat').hidden=false;$('catok').focus();
-  const list=await gifs(mood);
-  if(list.length&&!$('cat').hidden){const im=new Image();im.alt='';im.src=pick(list);$('catimg').replaceChildren(im)}
+  const mood=lastD>=0?'gut':'schlecht';
+  const d=$('catd');
+  d.textContent=sg(lastD);
+  d.style.color=lastD>0?'var(--win)':lastD<0?'var(--loss)':'var(--ink)';
+  const im=new Image();
+  im.alt='';
+  im.onerror=()=>{$('catimg').innerHTML=drawCat(mood)};
+  im.src=`cats/${mood}1.gif`;
+  $('catimg').replaceChildren(im);
+  $('cat').hidden=false;
+  $('catok').focus();
 }
 const hideCat=()=>{$('cat').hidden=true;$('go').focus()};
 $('go').onclick=showCat;
-$('catx').onclick=hideCat;$('catok').onclick=hideCat;
+$('catok').onclick=hideCat;
 $('cat').addEventListener('click',e=>{if(e.target.id==='cat')hideCat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cat').hidden)hideCat()});
 

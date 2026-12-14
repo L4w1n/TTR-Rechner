@@ -1,11 +1,6 @@
-// Version erhöhen, wenn du Dateien änderst -> Handys holen sich dann die neue Fassung
-const CACHE = 'ttr-v3';
+const CACHE = 'ttr-v4';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-
-// Katzenbilder: cats/gut1.gif ... cats/schlecht10.webp – vorhandene werden für offline gespeichert
-const CATS = [];
-for (const m of ['gut', 'schlecht']) for (let n = 1; n <= 10; n++)
-  for (const x of ['gif', 'webp', 'png', 'jpg']) CATS.push(`cats/${m}${n}.${x}`);
+const CATS = ['cats/gut1.gif', 'cats/schlecht1.gif'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
@@ -21,7 +16,6 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Erst Netz (damit Updates ankommen), sonst Offline-Kopie
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
