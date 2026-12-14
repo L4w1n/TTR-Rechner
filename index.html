@@ -5,14 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TTR-Rechner</title>
 <meta name="claude:search" content="Kompakter Tischtennis-TTR-Rechner. Man gibt den eigenen TTR-Wert, Alter und Sonderfaktoren sowie die TTR-Werte der Gegner mit Sieg oder Niederlage ein und sieht sofort die Punkteänderung, den neuen TTR-Wert und ein Performance Rating. Gestaltet in Tischtennisplatten-Blau mit weißen Linien und orangem Akzent, ähnlich einem Elo-Rechner.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c4f8f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TTR-Rechner">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0b1422);--card:light-dark(#fff,#13223a);--ink:light-dark(#0e1a2b,#e9eef5);--mut:light-dark(#5a6878,#9aabbf);--line:light-dark(#d6dde6,#24364f);--tbl:#1c4f8f;--tbl2:#163f73;--acc:#ff7a1a;--win:light-dark(#127a46,#3ccf85);--loss:light-dark(#b8322a,#ff6b5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
 input,select,button{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -90,7 +94,7 @@ input[type=number],select{width:100%;height:46px;padding:0 12px;border:1px solid
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .st{border:1px solid var(--line);border-radius:10px;padding:10px}
 .st .lab{font-size:13px;color:var(--mut)}
-.st b{font-family:"Barlow Condensed";font-size:28px;display:block;line-height:1.1}
+.st b{font-family:"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-weight:700;font-size:28px;display:block;line-height:1.1}
 .st.pr{border-color:var(--acc)}
 .st.pr b{color:var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -188,5 +192,6 @@ $('undo').onclick=()=>{const s=hist.pop();if(s){opps=JSON.parse(s);renderList();
 renderList();calc();
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js')}</script>
 </body>
 </html>
