@@ -1,5 +1,5 @@
 // Version erhöhen, wenn du index.html änderst -> Handys holen sich dann die neue Fassung
-const CACHE = 'ttr-v1';
+const CACHE = 'ttr-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
